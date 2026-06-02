@@ -1,19 +1,9 @@
 export const CHAT_ATTACHMENT_ACCEPT =
-	"image/*,.pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.md,.mdx,text/markdown"
+	"image/png,.png,.pdf,application/pdf,.md,.markdown,text/markdown"
 
 export const CHAT_ATTACHMENT_MAX_BYTES = 50 * 1024 * 1024
 
-const SUPPORTED_EXTENSIONS = new Set([
-	".pdf",
-	".doc",
-	".docx",
-	".xls",
-	".xlsx",
-	".csv",
-	".txt",
-	".md",
-	".mdx",
-])
+const SUPPORTED_EXTENSIONS = new Set([".pdf", ".png", ".md", ".markdown"])
 
 export type ChatAttachment = {
 	id: string
@@ -51,7 +41,8 @@ export function isAcceptedChatAttachment(file: File): boolean {
 	const name = file.name.toLowerCase()
 	const ext = name.includes(".") ? name.slice(name.lastIndexOf(".")) : ""
 	if (SUPPORTED_EXTENSIONS.has(ext)) return true
-	if (file.type.startsWith("image/")) return true
+	if (file.type === "image/png") return true
+	if (file.type === "application/pdf") return true
 	if (file.type === "text/markdown") return true
 	return false
 }
