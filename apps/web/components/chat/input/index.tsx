@@ -335,7 +335,7 @@ function AttachmentPreviewChip({
 	const isUploading = attachment.status === "uploading"
 	const isUploaded = attachment.status === "uploaded"
 	const isError = attachment.status === "error"
-	const isImage = isPngAttachmentFile(attachment.file)
+	const isImage = attachment.file.type.startsWith("image/")
 	const extension = getAttachmentExtension(attachment.file)
 
 	useEffect(() => {
@@ -501,15 +501,11 @@ function getAttachmentExtension(file: File): string {
 	if (dotIndex > -1 && dotIndex < name.length - 1) {
 		const extension = name.slice(dotIndex + 1).toLowerCase()
 		if (extension === "md" || extension === "markdown") return "MD"
-		if (extension === "png") return "PNG"
 		if (extension === "pdf") return "PDF"
 		return extension.slice(0, 3)
 	}
 	if (file.type === "text/markdown") return "MD"
 	if (file.type.includes("pdf")) return "PDF"
+	if (file.type.startsWith("text/")) return "TXT"
 	return "FILE"
-}
-
-function isPngAttachmentFile(file: File): boolean {
-	return file.type === "image/png" || file.name.toLowerCase().endsWith(".png")
 }
