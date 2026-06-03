@@ -310,6 +310,9 @@ export function ConnectContent({ selectedProject }: ConnectContentProps) {
 	const queryClient = useQueryClient()
 	const autumn = useCustomer()
 	const isProUser = hasActivePlan(autumn.data?.subscriptions, "api_pro")
+	// Granola is a Max-tier (and above) connector, like the Gmail connector.
+	// Lower plans see it but can't connect — the API-key modal stays gated.
+	const isMaxUser = hasActivePlan(autumn.data?.subscriptions, "api_max")
 	const [connectingProvider, setConnectingProvider] =
 		useState<ConnectorProvider | null>(null)
 	const [granolaModalOpen, setGranolaModalOpen] = useState(false)
@@ -603,6 +606,21 @@ export function ConnectContent({ selectedProject }: ConnectContentProps) {
 												</DropdownMenuContent>
 											</DropdownMenu>
 										</div>
+									) : provider === "granola" ? (
+										<>
+											{!isMaxUser && (
+												<span className="bg-[#0054AD] text-[#FAFAFA] text-[10px] font-bold px-1.5 py-[2px] rounded-[3px] uppercase tracking-wide">
+													Max
+												</span>
+											)}
+											<Button
+												onClick={() => setGranolaModalOpen(true)}
+												disabled={!isMaxUser}
+												className="bg-[#4BA0FA] text-black hover:bg-[#4BA0FA]/90 text-[14px] font-medium px-3 py-1.5 h-8"
+											>
+												Connect
+											</Button>
+										</>
 									) : (
 										<Button
 											onClick={() =>
@@ -765,13 +783,21 @@ export function ConnectContent({ selectedProject }: ConnectContentProps) {
 											</div>
 										</DropdownMenuItem>
 										<DropdownMenuItem
-											onClick={() => setGranolaModalOpen(true)}
-											className="flex items-start gap-2.5 px-3 py-2.5 rounded-md cursor-pointer text-white opacity-60 hover:opacity-100 hover:bg-[#293952]/40 focus:bg-[#293952]/40 focus:opacity-100"
+											disabled={!isMaxUser}
+											onClick={() => {
+												if (isMaxUser) setGranolaModalOpen(true)
+											}}
+											className="flex items-start gap-2.5 px-3 py-2.5 rounded-md cursor-pointer text-white opacity-60 hover:opacity-100 hover:bg-[#293952]/40 focus:bg-[#293952]/40 focus:opacity-100 data-disabled:opacity-40 data-disabled:cursor-not-allowed data-disabled:hover:bg-transparent"
 										>
 											<Granola className="size-5 mt-0.5 shrink-0" />
 											<div className="flex flex-col gap-0.5 min-w-0">
-												<span className="text-[14px] font-medium text-[#FAFAFA] leading-tight">
+												<span className="flex items-center gap-1.5 text-[14px] font-medium text-[#FAFAFA] leading-tight">
 													Granola
+													{!isMaxUser && (
+														<span className="bg-[#0054AD] text-[#FAFAFA] text-[9px] font-bold px-1 py-px rounded-[3px] uppercase tracking-wide">
+															Max
+														</span>
+													)}
 												</span>
 												<span className="text-[11px] text-[#737373] leading-tight">
 													Meeting notes & transcripts
