@@ -55,7 +55,6 @@ export function GranolaConnectModal({
 				body: {
 					containerTags,
 					metadata: { apiKey: key },
-					redirectUrl: window.location.href,
 				},
 			})
 			if (response.error) {
